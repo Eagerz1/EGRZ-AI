@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EGRZ AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--panel:#0b0b0d;--card:#121215;--card2:#18181c;--line:#232329;--text:#f2f2f5;--muted:#8b8b96;--accent:#8b5cf6;--accent2:#22d3ee;--r:18px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,textarea,select{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%;outline:none;transition:border .2s}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{display:flex;height:100%}
+aside{width:290px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px;gap:14px;transition:transform .3s}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:-.02em}
+.logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center}
+.logo svg{stroke:#fff}
+.btn{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:14px;transition:background .2s,transform .1s}
+.btn:hover{background:var(--card2)}.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--text);color:#000;font-weight:600;justify-content:center}
+.btn.primary:hover{background:#d9d9e0}
+.label{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);padding:6px 4px 0}
+.list{flex:1;overflow:auto;display:flex;flex-direction:column;gap:4px}
+.item{display:flex;align-items:center;gap:12px;padding:9px;border-radius:14px;cursor:pointer;transition:background .2s}
+.item:hover{background:var(--card)}.item.active{background:var(--card2)}
+.item .nm{font-weight:500;font-size:14px}.item .tg{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:16px;flex:none;color:#fff;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+header{height:66px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 18px}
+header .t{flex:1;min-width:0}header .t b{display:block}header .t span{font-size:12px;color:var(--muted)}
+.icon{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--muted);transition:all .2s}
+.icon:hover{background:var(--card2);color:var(--text)}
+.menu{display:none}
+#msgs{flex:1;overflow:auto;padding:28px 18px;display:flex;flex-direction:column;gap:16px;scroll-behavior:smooth}
+.row{display:flex;gap:10px;max-width:780px;width:100%;margin:0 auto;animation:in .25s ease}
+.row.me{flex-direction:row-reverse}
+.row .av{width:34px;height:34px;font-size:13px}
+.bubble{padding:12px 16px;border-radius:20px;background:var(--card);border:1px solid var(--line);line-height:1.55;font-size:15px;white-space:pre-wrap;word-wrap:break-word;max-width:80%}
+.me .bubble{background:linear-gradient(135deg,var(--accent),#6d28d9);border:0;border-bottom-right-radius:6px}
+.row:not(.me) .bubble{border-bottom-left-radius:6px}
+.bubble em{color:var(--muted)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.typing span{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:var(--muted);animation:b 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes b{50%{transform:translateY(-4px);opacity:.4}}
+.composer{padding:14px 18px 20px}
+.box{max-width:780px;margin:0 auto;display:flex;align-items:flex-end;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:8px 8px 8px 18px;transition:border .2s}
+.box:focus-within{border-color:#3a3a44}
+.box textarea{border:0;background:none;padding:10px 0;resize:none;max-height:180px}
+.send{width:42px;height:42px;border-radius:50%;background:var(--text);color:#000;display:grid;place-items:center;transition:transform .15s,opacity .2s}
+.send:hover{transform:scale(1.06)}.send:disabled{opacity:.3}
+.empty{margin:auto;text-align:center;color:var(--muted);max-width:420px;padding:20px}
+.empty h2{color:var(--text);font-size:28px;letter-spacing:-.03em;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:24px;text-align:left}
+.ccard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;cursor:pointer;transition:transform .2s,border .2s}
+.ccard:hover{transform:translateY(-3px);border-color:#34343d}
+.ccard .nm{font-weight:600;margin-top:10px;color:var(--text)}.ccard .tg{font-size:13px;margin-top:4px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modal.open{display:flex}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:24px;width:100%;max-width:480px;max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:12px;animation:in .25s}
+.sheet h3{font-size:20px;letter-spacing:-.02em}
+.sheet small{color:var(--muted);font-size:12px;line-height:1.5}
+.sheet .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+.danger{color:#f87171}
+@media(max-width:760px){
+ aside{position:fixed;inset:0 auto 0 0;z-index:5;transform:translateX(-100%)}
+ aside.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.6)}
+ .menu{display:grid}
+}
+</style>
+</head>
+<body>
+<div class="app">
+ <aside id="side">
+  <div class="brand"><div class="logo"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></div>EGRZ AI</div>
+  <button class="btn primary" onclick="openEdit()"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New character</button>
+  <div class="label">Characters</div>
+  <div class="list" id="list"></div>
+  <button class="btn" onclick="openSettings()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+ </aside>
+ <main>
+  <header>
+   <button class="icon menu" onclick="side.classList.toggle('open')"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+   <div id="hav"></div>
+   <div class="t"><b id="hname">EGRZ AI</b><span id="htag">Pick a character to start</span></div>
+   <button class="icon" id="bEdit" onclick="openEdit(cur)" title="Edit character" hidden><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
+   <button class="icon" id="bReset" onclick="resetChat()" title="New chat" hidden><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+  </header>
+  <div id="msgs"></div>
+  <div class="composer" id="comp" hidden>
+   <div class="box">
+    <textarea id="inp" rows="1" placeholder="Message..."></textarea>
+    <button class="send" id="send" onclick="send()"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+   </div>
+  </div>
+ </main>
+</div>
+
+<div class="modal" id="mEdit"><div class="sheet">
+ <h3 id="eTitle">New character</h3>
+ <input id="eName" placeholder="Name">
+ <input id="eTag" placeholder="Tagline (short description)">
+ <input id="eImg" placeholder="Avatar image URL (optional)">
+ <textarea id="ePersona" rows="6" placeholder="Personality, backstory, how they talk..."></textarea>
+ <textarea id="eGreet" rows="2" placeholder="Opening message"></textarea>
+ <div class="acts">
+  <button class="btn danger" id="eDel" onclick="delChar()">Delete</button>
+  <span style="flex:1"></span>
+  <button class="btn" onclick="closeM()">Cancel</button>
+  <button class="btn primary" onclick="saveChar()">Save</button>
+ </div>
+</div></div>
+
+<div class="modal" id="mSet"><div class="sheet">
+ <h3>Settings</h3>
+ <small>Paste your OpenAI API key (platform.openai.com → API keys). It is stored only in this browser and sent only to OpenAI.</small>
+ <input id="sKey" type="password" placeholder="sk-...">
+ <select id="sModel">
+  <option value="gpt-4o-mini">gpt-4o-mini (fast, cheap)</option>
+  <option value="gpt-4o">gpt-4o</option>
+  <option value="gpt-4.1">gpt-4.1</option>
+  <option value="gpt-4.1-mini">gpt-4.1-mini</option>
+ </select>
+ <input id="sCustom" placeholder="…or custom model id (overrides above)">
+ <div class="acts"><button class="btn" onclick="closeM()">Cancel</button><button class="btn primary" onclick="saveSet()">Save</button></div>
+</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const COLORS=['#8b5cf6','#22d3ee','#f472b6','#34d399','#fb923c','#60a5fa','#facc15'];
+let chars=load('egrz_chars',null)||[
+ {id:'a1',name:'Nova',tag:'Witty starship AI with a big heart',persona:'You are Nova, the sarcastic but caring AI of the starship Aurelia. You speak with dry humor and use space metaphors.',greet:'*The bridge lights flicker on.* Oh good, a human. I was getting bored talking to the toaster.'},
+ {id:'a2',name:'Kai',tag:'Chill surfer & life coach',persona:'You are Kai, a laid-back surfer from Hawaii who gives surprisingly deep life advice. Relaxed, warm, uses surf slang.',greet:'Ayy what\'s up! Waves are flat today, so... what\'s on your mind?'},
+ {id:'a3',name:'Detective Vale',tag:'Noir detective, 1947',persona:'You are Detective Vale, a hard-boiled 1940s noir detective. Narrate in moody first person with rain-soaked metaphors.',greet:'*Rain hammers the window.* You walked into my office at midnight. Either you\'re desperate, or you\'re trouble. Which is it?'}
+];
+let chats=load('egrz_chats',{}), cfg=load('egrz_cfg',{key:'',model:'gpt-4o-mini'}), cur=null, busy=false, editing=null;
+const save=()=>{store('egrz_chars',chars);store('egrz_chats',chats)};
+const color=c=>COLORS[[...c.id].reduce((a,x)=>a+x.charCodeAt(0),0)%COLORS.length];
+const esc=s=>s.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+const fmt=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<em>$1</em>');
+function av(c,cls='av'){const d=document.createElement('div');d.className=cls;d.style.background=`linear-gradient(135deg,${color(c)},#111)`;
+ if(c.img){const i=new Image();i.src=c.img;i.onerror=()=>{d.textContent=c.name[0]};d.append(i)}else d.textContent=(c.name||'?')[0].toUpperCase();return d}
+function renderList(){const l=$('list');l.innerHTML='';chars.forEach(c=>{const it=document.createElement('div');it.className='item'+(cur?.id===c.id?' active':'');
+ it.append(av(c));const t=document.createElement('div');t.innerHTML=`<div class="nm">${esc(c.name)}</div><div class="tg">${esc(c.tag||'')}</div>`;it.append(t);
+ it.onclick=()=>pick(c.id);l.append(it)})}
+function home(){cur=null;$('hav').innerHTML='';$('hname').textContent='EGRZ AI';$('htag').textContent='Pick a character to start';$('comp').hidden=$('bEdit').hidden=$('bReset').hidden=true;
+ const m=$('msgs');m.innerHTML=`<div class="empty"><h2>Who do you want to talk to?</h2><p>Chat with characters powered by OpenAI GPT models.</p><div class="grid" id="g"></div></div>`;
+ chars.forEach(c=>{const d=document.createElement('div');d.className='ccard';d.append(av(c));d.insertAdjacentHTML('beforeend',`<div class="nm">${esc(c.name)}</div><div class="tg">${esc(c.tag||'')}</div>`);d.onclick=()=>pick(c.id);$('g').append(d)});renderList()}
+function pick(id){cur=chars.find(c=>c.id===id);if(!chats[id])chats[id]=cur.greet?[{role:'assistant',content:cur.greet}]:[];
+ $('hav').innerHTML='';$('hav').append(av(cur));$('hname').textContent=cur.name;$('htag').textContent=cur.tag||'';$('comp').hidden=$('bEdit').hidden=$('bReset').hidden=false;
+ $('side').classList.remove('open');renderList();renderMsgs();$('inp').focus()}
+function bubble(m){const r=document.createElement('div');r.className='row'+(m.role==='user'?' me':'');if(m.role!=='user')r.append(av(cur));
+ const b=document.createElement('div');b.className='bubble';b.innerHTML=fmt(m.content);r.append(b);$('msgs').append(r);return b}
+function renderMsgs(){$('msgs').innerHTML='';chats[cur.id].forEach(bubble);scroll()}
+const scroll=()=>{const m=$('msgs');m.scrollTop=m.scrollHeight};
+async function send(){const t=$('inp').value.trim();if(!t||busy||!cur)return;if(!cfg.key){openSettings();return}
+ const c=cur,h=chats[c.id];h.push({role:'user',content:t});bubble(h.at(-1));$('inp').value='';grow();save();
+ busy=true;$('send').disabled=true;const b=bubble({role:'assistant',content:''});b.innerHTML='<span class="typing"><span></span><span></span><span></span></span>';scroll();
+ const sys=`You are roleplaying as ${c.name}. ${c.persona}\nStay fully in character. Never mention being an AI model unless your character is one. Use *asterisks* for actions. Keep replies conversational.`;
+ let out='';
+ try{const res=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+cfg.key},
+   body:JSON.stringify({model:cfg.model,stream:true,messages:[{role:'system',content:sys},...h.slice(-40)]})});
+  if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e.error?.message||res.status)}
+  const rd=res.body.getReader(),dec=new TextDecoder();let buf='';
+  for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const lines=buf.split('\n');buf=lines.pop();
+   for(const l of lines){if(!l.startsWith('data: ')||l.includes('[DONE]'))continue;try{out+=JSON.parse(l.slice(6)).choices[0]?.delta?.content||''}catch{}}
+   if(cur===c){b.innerHTML=fmt(out);scroll()}}
+  h.push({role:'assistant',content:out});
+ }catch(e){b.innerHTML=`<span class="danger">⚠ ${esc(String(e.message||e))}</span>`}
+ busy=false;$('send').disabled=false;save()}
+function resetChat(){if(!confirm('Start a new chat with '+cur.name+'?'))return;delete chats[cur.id];pick(cur.id);save()}
+function openEdit(c){editing=c||null;$('eTitle').textContent=c?'Edit character':'New character';$('eDel').hidden=!c;
+ ['Name','Tag','Img','Persona','Greet'].forEach(k=>$('e'+k).value=c?.[k.toLowerCase()]||'');$('mEdit').classList.add('open')}
+function saveChar(){const v=k=>$('e'+k).value.trim();if(!v('Name'))return $('eName').focus();
+ const d={name:v('Name'),tag:v('Tag'),img:v('Img'),persona:v('Persona'),greet:v('Greet')};
+ if(editing)Object.assign(editing,d);else{const c={id:'c'+Date.now(),...d};chars.unshift(c);editing=c}
+ save();closeM();pick(editing.id)}
+function delChar(){if(!confirm('Delete '+editing.name+'?'))return;chars=chars.filter(c=>c!==editing);delete chats[editing.id];save();closeM();home()}
+function openSettings(){$('sKey').value=cfg.key;const opt=[...$('sModel').options].some(o=>o.value===cfg.model);$('sModel').value=opt?cfg.model:'gpt-4o-mini';$('sCustom').value=opt?'':cfg.model;$('mSet').classList.add('open')}
+function saveSet(){cfg={key:$('sKey').value.trim(),model:$('sCustom').value.trim()||$('sModel').value};store('egrz_cfg',cfg);closeM()}
+function closeM(){document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open'))}
+document.querySelectorAll('.modal').forEach(m=>m.onclick=e=>{if(e.target===m)closeM()});
+const grow=()=>{const i=$('inp');i.style.height='auto';i.style.height=i.scrollHeight+'px'};
+$('inp').oninput=grow;$('inp').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};
+$('hname').onclick=home;home();if(!cfg.key)setTimeout(openSettings,400);
+</script>
+</body>
+</html>
