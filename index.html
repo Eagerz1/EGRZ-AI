@@ -71,6 +71,13 @@ input[type=range]{width:150px;accent-color:#ddd}
   </div>
   <button class="btn" id="pause">Pause</button>
   <button class="btn" id="reset">Reset to 120/80</button>
+  <div class="card" style="margin-top:12px">
+   <div class="lbl">Alerts</div>
+   <div class="set">Vibrate on High / Low <input type="checkbox" id="vib" checked></div>
+   <div class="set">Notify on High / Low <input type="checkbox" id="ntf"></div>
+   <div class="set" style="color:var(--muted);font-size:12px" id="nstate"></div>
+  </div>
+  <button class="btn" id="test">Send test alert</button>
  </section>
 </div>
 
@@ -97,6 +104,8 @@ function step(){
  data.push(r);if(data.length>60)data.shift();
  $('sys').textContent=r.s;$('dia').textContent=r.d;$('hr').textContent=r.h;
  const[l,c]=status(r.s,r.d);$('st').textContent=l;$('st').style.color=c;
+ if((l==='High'||l==='Low')&&l!==lastAlert&&data.length>10)alertUser(l+' blood pressure',r.s+'/'+r.d+' mmHg, pulse '+r.h);
+ lastAlert=l;
  const row=document.createElement('div');row.className='row';
  row.innerHTML=`<span>${r.t.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})}</span><div>${r.s}/${r.d} &middot; ${r.h}</div>`;
  const h=$('hist');h.prepend(row);while(h.children.length>8)h.lastChild.remove();
@@ -115,6 +124,18 @@ $('pause').onclick=()=>{run=!run;$('pause').textContent=run?'Pause':'Resume'};
 $('reset').onclick=()=>{sys=120;dia=80;hr=72;base={s:120,d:80,h:72};data=[];$('hist').innerHTML='';step()};
 setInterval(()=>$('clock').textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),1000);
 addEventListener('resize',draw);
+let lastAlert='Normal',swReg=null;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>swReg=r).catch(()=>{});
+function nState(){$('nstate').textContent=!('Notification' in window)?'Notifications not supported here. On iPhone, add this page to your Home Screen first.':'Notification permission: '+Notification.permission}
+async function alertUser(title,body){
+ if($('vib').checked&&navigator.vibrate)navigator.vibrate([300,150,300,150,600]);
+ if(!$('ntf').checked||!('Notification' in window)||Notification.permission!=='granted')return;
+ const o={body,tag:'bp',renotify:true,vibrate:[300,150,300]};
+ try{const r=swReg||await navigator.serviceWorker?.ready;if(r)return r.showNotification(title,o)}catch{}
+ try{new Notification(title,o)}catch{}}
+$('ntf').onchange=async()=>{if($('ntf').checked&&'Notification' in window&&Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted')$('ntf').checked=false}nState()};
+$('test').onclick=async()=>{if($('ntf').checked===false&&'Notification' in window&&Notification.permission==='default'){$('ntf').checked=true;await $('ntf').onchange()}alertUser('High blood pressure',Math.round(sys)+'/'+Math.round(dia)+' mmHg, pulse '+Math.round(hr))};
+nState();
 for(let i=0;i<10;i++)step();start();
 </script>
 </body>
