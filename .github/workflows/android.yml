@@ -18,8 +18,14 @@ jobs:
         run: mkdir -p web-build && cp index.html manifest.json icon-*.png web-build/
       - name: Build
         working-directory: android
-        run: gradle assembleDebug --no-daemon
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk BP-Monitor.apk
+        run: gradle assembleRelease --no-daemon
+      - run: cp android/app/build/outputs/apk/release/app-release.apk BP-Monitor.apk
+      - name: Verify APK
+        run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/zipalign -c -p 4 BP-Monitor.apk && echo "zipalign OK"
+          $BT/apksigner verify --verbose --print-certs BP-Monitor.apk
+          $BT/aapt dump badging BP-Monitor.apk | head -20
       - uses: actions/upload-artifact@v4
         with: { name: BP-Monitor-apk, path: BP-Monitor.apk }
       - name: Publish to Releases
