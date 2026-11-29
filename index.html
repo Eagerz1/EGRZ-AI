@@ -142,27 +142,37 @@ addEventListener('resize',draw);
 let lastAlert='Normal',swReg=null;
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>swReg=r).catch(()=>{});
 function nState(){$('nstate').textContent=!('Notification' in window)?'Notifications not supported here. On iPhone, add this page to your Home Screen first.':'Notification permission: '+Notification.permission}
+const NATIVE=!!window.Android;let mute=false;
 async function alertUser(title,body){
+ if(mute)return;
+ if(NATIVE){Android.alert(title,body);$('stopAlarm').hidden=false;return}
  if($('vib').checked&&navigator.vibrate)startAlarm();
  if(!$('ntf').checked||!('Notification' in window)||Notification.permission!=='granted')return;
  const o={body,tag:'bp',renotify:true,requireInteraction:true,vibrate:WARN,icon:'icon-192.png',badge:'icon-192.png'};
  try{const r=swReg||await navigator.serviceWorker?.ready;if(r)return r.showNotification(title,o)}catch{}
  try{new Notification(title,o)}catch{}}
 $('ntf').onchange=async()=>{if($('ntf').checked&&'Notification' in window&&Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted')$('ntf').checked=false}nState()};
-$('test').onclick=async()=>{if($('ntf').checked===false&&'Notification' in window&&Notification.permission==='default'){$('ntf').checked=true;await $('ntf').onchange()}alertUser('High blood pressure',Math.round(sys)+'/'+Math.round(dia)+' mmHg, pulse '+Math.round(hr))};
+$('test').onclick=async()=>{if(!NATIVE&&$('ntf').checked===false&&'Notification' in window&&Notification.permission==='default'){$('ntf').checked=true;await $('ntf').onchange()}alertUser('High blood pressure',Math.round(sys)+'/'+Math.round(dia)+' mmHg, pulse '+Math.round(hr))};
 // Warning pattern: three fast pulses, a long buzz, repeated until stopped
 const WARN=[120,80,120,80,120,250,700,400,120,80,120,80,120,250,700,400];
 let alarmInt=null;
 function startAlarm(){stopAlarm();navigator.vibrate(WARN);let n=0;alarmInt=setInterval(()=>{if(++n>=6)return stopAlarm();navigator.vibrate(WARN)},3200);$('stopAlarm').hidden=false}
-function stopAlarm(){clearInterval(alarmInt);alarmInt=null;navigator.vibrate&&navigator.vibrate(0);$('stopAlarm').hidden=true}
+function stopAlarm(){clearInterval(alarmInt);alarmInt=null;if(NATIVE)Android.stop();else navigator.vibrate&&navigator.vibrate(0);$('stopAlarm').hidden=true}
 let tEnd=0,tInt=null;
-function tStop(){clearInterval(tInt);tInt=null;tEnd=0;$('tbtn').textContent='Start timer';$('tleft').textContent='--'}
-$('tbtn').onclick=()=>{if(tInt)return tStop();const n=Math.max(1,+$('tsec').value||10);tEnd=Date.now()+n*1000;$('tbtn').textContent='Cancel timer';
- if('Notification' in window&&Notification.permission==='default')Notification.requestPermission().then(p=>{if(p==='granted')$('ntf').checked=true;nState()});
- tInt=setInterval(()=>{const left=Math.ceil((tEnd-Date.now())/1000);$('tleft').textContent=left>0?left+'s':'0s';if(left<=0){const k=$('tkind').value;
-  if(k==='high'){base={s:158,d:99,h:96};sys=162;dia=101;hr=98}else{base={s:88,d:56,h:52};sys=86;dia=55;hr=51}
-  lastAlert='Normal';const v=$('ntf').checked;if('Notification' in window&&Notification.permission==='granted')$('ntf').checked=true;step();$('ntf').checked=v||$('ntf').checked;tStop()}},250)};
-nState();
+function setReading(k){if(k==='high'){base={s:158,d:99,h:96};sys=162;dia=101;hr=98}else{base={s:88,d:56,h:52};sys=86;dia=55;hr=51}lastAlert='Normal'}
+function tStop(cancel){clearInterval(tInt);tInt=null;tEnd=0;if(cancel&&NATIVE)Android.cancel();$('tbtn').textContent='Start timer';$('tleft').textContent='--'}
+function tRun(){$('tbtn').textContent='Cancel timer';clearInterval(tInt);
+ tInt=setInterval(()=>{const left=Math.ceil((tEnd-Date.now())/1000);$('tleft').textContent=left>0?left+'s':'0s';if(left<=0){const k=$('tkind').value;setReading(k);
+  if(NATIVE){mute=true;step();mute=false;$('stopAlarm').hidden=false}else{const v=$('ntf').checked;if('Notification' in window&&Notification.permission==='granted')$('ntf').checked=true;step();$('ntf').checked=v||$('ntf').checked}
+  tStop(false)}},250)}
+$('tbtn').onclick=()=>{if(tInt)return tStop(true);const n=Math.max(1,+$('tsec').value||10),k=$('tkind').value;tEnd=Date.now()+n*1000;
+ if(NATIVE)Android.schedule(n,k);
+ else if('Notification' in window&&Notification.permission==='default')Notification.requestPermission().then(p=>{if(p==='granted')$('ntf').checked=true;nState()});
+ tRun()};
+window.onNativeAlarm=k=>{tStop(false);setReading(k);mute=true;step();mute=false;$('stopAlarm').hidden=false};
+if(NATIVE){$('nstate').parentNode.hidden=true;$('ntf').closest('.set').hidden=true;$('vib').closest('.set').hidden=true;
+ const at=Android.pendingAt();if(at>Date.now()){tEnd=at;$('tkind').value=Android.pendingKind();tRun()}}
+else nState();
 for(let i=0;i<10;i++)step();start();
 </script>
 </body>
