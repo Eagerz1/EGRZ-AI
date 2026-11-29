@@ -3,134 +3,117 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pulse Monitor</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<title>BP Monitor</title>
 <style>
-:root{--bg:#000;--card:#0f0f12;--card2:#16161b;--line:#22222a;--text:#f3f3f6;--muted:#7d7d89;--sys:#ff4d6d;--dia:#4cc9f0;--hr:#a78bfa;--ok:#34d399;--warn:#fbbf24}
+:root{--bg:#000;--card:#111;--line:#262626;--text:#eaeaea;--muted:#8a8a8a;--red:#e5484d;--blue:#3e8ed0}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;min-height:100vh;display:flex;justify-content:center}
-svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.wrap{width:100%;max-width:460px;padding:20px 16px 40px;display:flex;flex-direction:column;gap:14px}
-header{display:flex;align-items:center;justify-content:space-between}
-header h1{font-size:20px;letter-spacing:-.02em}
-header small{color:var(--muted);font-size:12px;display:block;margin-top:2px}
-.live{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);background:var(--card);border:1px solid var(--line);padding:7px 12px;border-radius:99px}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 var(--ok);animation:p 1.6s infinite}
-.paused .dot{background:var(--muted);animation:none}
-@keyframes p{70%{box-shadow:0 0 0 8px transparent}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px}
-.main{text-align:center;padding:28px 20px}
-.big{font-size:72px;font-weight:800;letter-spacing:-.04em;line-height:1;display:flex;justify-content:center;align-items:baseline;gap:6px;font-variant-numeric:tabular-nums}
-.big .s{color:var(--sys)}.big .d{color:var(--dia)}.big .sl{color:var(--muted);font-weight:400;font-size:52px}
-.unit{color:var(--muted);font-size:13px;margin-top:8px}
-.badge{display:inline-flex;align-items:center;gap:6px;margin-top:16px;padding:7px 14px;border-radius:99px;font-size:13px;font-weight:600;transition:all .4s}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px}
-.stat .l{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px}
-.stat .l svg{width:15px;height:15px}
-.stat .v{font-size:24px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums}
-.stat .v span{font-size:12px;color:var(--muted);font-weight:500;margin-left:3px}
-.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-.ch b{font-size:15px}
-.leg{display:flex;gap:12px;font-size:12px;color:var(--muted)}
-.leg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
-canvas{width:100%;height:190px;display:block}
-.ctrl{display:flex;gap:10px}
-.btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border-radius:18px;border:1px solid var(--line);background:var(--card2);color:var(--text);font:inherit;font-weight:600;cursor:pointer;transition:transform .1s,background .2s}
-.btn:hover{background:#1d1d24}.btn:active{transform:scale(.97)}
-.btn.pri{background:var(--text);color:#000;border:0}
-.hist{display:flex;flex-direction:column}
-.hrow{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums;animation:in .3s}
-.hrow:first-of-type{border-top:0}
-.hrow .t{color:var(--muted);font-size:12px}
-.pill{font-size:11px;padding:4px 10px;border-radius:99px;font-weight:600}
-@keyframes in{from{opacity:0;transform:translateY(-6px)}}
-.note{text-align:center;color:#4a4a55;font-size:11px}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:100vh;display:flex;justify-content:center}
+svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wrap{width:100%;max-width:440px;padding:16px 16px 90px}
+h1{font-size:17px;font-weight:600;padding:6px 0 14px;display:flex;justify-content:space-between;align-items:center}
+h1 small{font-size:12px;color:var(--muted);font-weight:400}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px}
+.read{display:flex;gap:28px;align-items:flex-end}
+.read div b{font-size:54px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
+.read div span{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+.status{margin-top:14px;font-size:14px;color:var(--muted)}
+.status b{font-weight:600}
+.row{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums}
+.row:first-child{border-top:0}.row span{color:var(--muted)}
+canvas{width:100%;height:160px;display:block}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0a0a0a;border-top:1px solid var(--line);display:flex;justify-content:center}
+nav div{display:flex;width:100%;max-width:440px}
+nav button{flex:1;background:none;border:0;color:var(--muted);font:inherit;font-size:11px;padding:10px 0 14px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+nav button.on{color:var(--text)}
+.page{display:none}.page.on{display:block}
+.seg{display:flex;background:#000;border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{flex:1;background:none;border:0;color:var(--muted);font:inherit;font-size:14px;padding:9px;border-radius:7px;cursor:pointer}
+.seg button.on{background:#222;color:var(--text)}
+.set{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line);font-size:14px}
+.set:first-of-type{border-top:0}
+input[type=range]{width:150px;accent-color:#ddd}
+.btn{width:100%;background:#1a1a1a;border:1px solid var(--line);color:var(--text);font:inherit;font-size:14px;padding:12px;border-radius:10px;cursor:pointer;margin-top:4px}
+.btn:active{background:#222}
 </style>
 </head>
 <body>
 <div class="wrap">
- <header>
-  <div><h1>Pulse Monitor</h1><small id="date"></small></div>
-  <div class="live" id="live"><span class="dot"></span><span id="lt">Live</span></div>
- </header>
+ <section class="page on" id="p-home">
+  <h1>Blood Pressure <small id="clock"></small></h1>
+  <div class="card">
+   <div class="lbl">Current</div>
+   <div class="read">
+    <div><b id="sys">120</b><span>SYS mmHg</span></div>
+    <div><b id="dia">80</b><span>DIA mmHg</span></div>
+    <div><b id="hr" style="font-size:30px">72</b><span>Pulse</span></div>
+   </div>
+   <div class="status">Status: <b id="st">Normal</b></div>
+  </div>
+  <div class="card"><div class="lbl">Last 2 minutes</div><canvas id="c"></canvas></div>
+  <div class="card"><div class="lbl">History</div><div id="hist"></div></div>
+ </section>
 
- <div class="card main">
-  <div class="big"><span class="s" id="sys">120</span><span class="sl">/</span><span class="d" id="dia">80</span></div>
-  <div class="unit">mmHg</div>
-  <div class="badge" id="badge"></div>
- </div>
-
- <div class="stats">
-  <div class="stat"><div class="l"><svg class="i" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg>Pulse</div><div class="v" id="hr">72<span>bpm</span></div></div>
-  <div class="stat"><div class="l"><svg class="i" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>MAP</div><div class="v" id="map">93<span>mmHg</span></div></div>
-  <div class="stat"><div class="l"><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-5"/></svg>Avg</div><div class="v" id="avg">120<span>sys</span></div></div>
- </div>
-
- <div class="card">
-  <div class="ch"><b>Trend</b><div class="leg"><span><i style="background:var(--sys)"></i>SYS</span><span><i style="background:var(--dia)"></i>DIA</span><span><i style="background:var(--hr)"></i>Pulse</span></div></div>
-  <canvas id="c"></canvas>
- </div>
-
- <div class="ctrl">
-  <button class="btn pri" id="pb" onclick="toggle()"><svg class="i" viewBox="0 0 24 24" id="pi"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span id="pt">Pause</span></button>
-  <button class="btn" onclick="reset()"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Reset</button>
- </div>
-
- <div class="card">
-  <div class="ch"><b>Recent readings</b></div>
-  <div class="hist" id="hist"></div>
- </div>
-
- <div class="note">Simulated data for demonstration only</div>
+ <section class="page" id="p-set">
+  <h1>Settings</h1>
+  <div class="card">
+   <div class="lbl">Direction</div>
+   <div class="seg" id="dir">
+    <button data-v="down">Down</button>
+    <button data-v="random" class="on">Random</button>
+    <button data-v="up">Up</button>
+   </div>
+  </div>
+  <div class="card">
+   <div class="set">Speed <input type="range" id="speed" min="1" max="10" value="4"></div>
+   <div class="set">Variation <input type="range" id="vary" min="1" max="10" value="5"></div>
+   <div class="set">Update every <select id="int" style="background:#000;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px"><option value="1000">1 s</option><option value="2000" selected>2 s</option><option value="5000">5 s</option></select></div>
+  </div>
+  <button class="btn" id="pause">Pause</button>
+  <button class="btn" id="reset">Reset to 120/80</button>
+ </section>
 </div>
+
+<nav><div>
+ <button class="on" data-p="home"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Readings</button>
+ <button data-p="set"><svg viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Settings</button>
+</div></nav>
 
 <script>
 const $=id=>document.getElementById(id);
-const MAX=40;let data=[],sys=120,dia=80,hr=72,run=true,tick=0;
-$('date').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+let sys=120,dia=80,hr=72,dir='random',run=true,data=[],timer;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const rnd=s=>(Math.random()-.5)*2*s;
-function cat(s,d){
- if(s>=140||d>=90)return['High','#ff4d6d'];
- if(s>=130||d>=80)return['Elevated','#fbbf24'];
- if(s<90||d<60)return['Low','#4cc9f0'];
- return['Normal','#34d399']}
+function status(s,d){return s>=140||d>=90?['High','var(--red)']:s>=130||d>=80?['Elevated','#d4a72c']:s<90||d<60?['Low','var(--blue)']:['Normal','#46a758']}
 function step(){
- sys=clamp(sys+rnd(9),92,158);
- dia=clamp(dia+rnd(6),58,98);
- if(dia>sys-25)dia=sys-25;
- hr=clamp(hr+rnd(6),54,112);
+ const sp=+$('speed').value,va=+$('vary').value;
+ const bias=dir==='up'?sp*.6:dir==='down'?-sp*.6:0;
+ sys=clamp(sys+bias+(Math.random()-.5)*va*1.6,70,200);
+ dia=clamp(dia+bias*.6+(Math.random()-.5)*va,40,130);
+ if(dia>sys-20)dia=sys-20;
+ hr=clamp(hr+bias*.3+(Math.random()-.5)*va*.8,45,150);
  const r={s:Math.round(sys),d:Math.round(dia),h:Math.round(hr),t:new Date()};
- data.push(r);if(data.length>MAX)data.shift();
- render(r);if(tick++%3===0)addHist(r)}
-function anim(el,to,unit){const from=parseInt(el.textContent)||to,st=performance.now();
- (function f(n){const k=Math.min(1,(n-st)/500),v=Math.round(from+(to-from)*(1-Math.pow(1-k,3)));el.innerHTML=v+(unit?`<span>${unit}</span>`:'');if(k<1)requestAnimationFrame(f)})(st)}
-function render(r){
- anim($('sys'),r.s);anim($('dia'),r.d);anim($('hr'),r.h,'bpm');
- anim($('map'),Math.round(r.d+(r.s-r.d)/3),'mmHg');
- anim($('avg'),Math.round(data.reduce((a,x)=>a+x.s,0)/data.length),'sys');
- const[l,c]=cat(r.s,r.d),b=$('badge');b.textContent=l;b.style.color=c;b.style.background=c+'1f';draw()}
-function addHist(r){const[l,c]=cat(r.s,r.d),d=document.createElement('div');d.className='hrow';
- d.innerHTML=`<div><b>${r.s}/${r.d}</b> <span class="t">&nbsp;${r.h} bpm</span><div class="t">${r.t.toLocaleTimeString()}</div></div><span class="pill" style="color:${c};background:${c}1f">${l}</span>`;
- const h=$('hist');h.prepend(d);while(h.children.length>6)h.lastChild.remove()}
-function draw(){const cv=$('c'),dpr=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;cv.width=w*dpr;cv.height=h*dpr;
- const x=cv.getContext('2d');x.scale(dpr,dpr);x.clearRect(0,0,w,h);
- const lo=40,hi=170,Y=v=>h-8-(v-lo)/(hi-lo)*(h-16),X=i=>i/(MAX-1)*w;
- x.strokeStyle='#1c1c22';x.lineWidth=1;[60,90,120,150].forEach(v=>{x.beginPath();x.moveTo(0,Y(v));x.lineTo(w,Y(v));x.stroke();x.fillStyle='#45454f';x.font='10px Inter';x.fillText(v,2,Y(v)-3)});
- const off=MAX-data.length;
- [['s','#ff4d6d'],['d','#4cc9f0'],['h','#a78bfa']].forEach(([k,c])=>{if(data.length<2)return;
-  x.beginPath();data.forEach((r,i)=>{const px=X(i+off),py=Y(r[k]);if(!i)x.moveTo(px,py);else{const pr=data[i-1],mx=(X(i-1+off)+px)/2;x.bezierCurveTo(mx,Y(pr[k]),mx,py,px,py)}});
-  x.strokeStyle=c;x.lineWidth=2.5;x.stroke();
-  const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,c+'33');g.addColorStop(1,c+'00');
-  x.lineTo(X(MAX-1),h);x.lineTo(X(off),h);x.closePath();x.fillStyle=g;x.fill();
-  const lr=data.at(-1);x.beginPath();x.arc(X(MAX-1)-3,Y(lr[k]),4,0,7);x.fillStyle=c;x.fill()})}
-function toggle(){run=!run;$('live').classList.toggle('paused',!run);$('lt').textContent=run?'Live':'Paused';$('pt').textContent=run?'Pause':'Resume';
- $('pi').innerHTML=run?'<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>':'<path d="M7 4l13 8-13 8z"/>'}
-function reset(){data=[];sys=120;dia=80;hr=72;$('hist').innerHTML='';step()}
+ data.push(r);if(data.length>60)data.shift();
+ $('sys').textContent=r.s;$('dia').textContent=r.d;$('hr').textContent=r.h;
+ const[l,c]=status(r.s,r.d);$('st').textContent=l;$('st').style.color=c;
+ const row=document.createElement('div');row.className='row';
+ row.innerHTML=`<span>${r.t.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})}</span><div>${r.s}/${r.d} &middot; ${r.h}</div>`;
+ const h=$('hist');h.prepend(row);while(h.children.length>8)h.lastChild.remove();
+ draw()}
+function draw(){const cv=$('c'),p=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(!w)return;cv.width=w*p;cv.height=h*p;
+ const x=cv.getContext('2d');x.scale(p,p);
+ const lo=40,hi=200,Y=v=>h-(v-lo)/(hi-lo)*h,X=i=>i/59*w,o=60-data.length;
+ x.strokeStyle='#1e1e1e';x.fillStyle='#555';x.font='10px sans-serif';
+ [80,120,160].forEach(v=>{x.beginPath();x.moveTo(0,Y(v));x.lineTo(w,Y(v));x.stroke();x.fillText(v,2,Y(v)-3)});
+ [['s','#e5484d'],['d','#3e8ed0']].forEach(([k,c])=>{x.beginPath();data.forEach((r,i)=>i?x.lineTo(X(i+o),Y(r[k])):x.moveTo(X(i+o),Y(r[k])));x.strokeStyle=c;x.lineWidth=1.5;x.stroke()})}
+function start(){clearInterval(timer);timer=setInterval(()=>run&&step(),+$('int').value)}
+document.querySelectorAll('#dir button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#dir button').forEach(o=>o.classList.remove('on'));b.classList.add('on');dir=b.dataset.v});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,.page').forEach(o=>o.classList.remove('on'));b.classList.add('on');$('p-'+b.dataset.p).classList.add('on');draw()});
+$('int').onchange=start;
+$('pause').onclick=()=>{run=!run;$('pause').textContent=run?'Pause':'Resume'};
+$('reset').onclick=()=>{sys=120;dia=80;hr=72;data=[];$('hist').innerHTML='';step()};
+setInterval(()=>$('clock').textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),1000);
 addEventListener('resize',draw);
-for(let i=0;i<12;i++)step();
-setInterval(()=>run&&step(),1500);
+for(let i=0;i<10;i++)step();start();
 </script>
 </body>
 </html>
