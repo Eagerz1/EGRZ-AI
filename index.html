@@ -154,9 +154,9 @@ async function alertUser(title,body){
 $('ntf').onchange=async()=>{if($('ntf').checked&&'Notification' in window&&Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted')$('ntf').checked=false}nState()};
 $('test').onclick=async()=>{if(!NATIVE&&$('ntf').checked===false&&'Notification' in window&&Notification.permission==='default'){$('ntf').checked=true;await $('ntf').onchange()}alertUser('High blood pressure',Math.round(sys)+'/'+Math.round(dia)+' mmHg, pulse '+Math.round(hr))};
 // Warning pattern: three fast pulses, a long buzz, repeated until stopped
-const WARN=[120,80,120,80,120,250,700,400,120,80,120,80,120,250,700,400];
+const WARN=[60,40,60,40,60,40,60,40,60,40,60,40,900,150,60,40,60,40,60,40,60,40,60,40,60,40,900,150,60,40,60,40,60,40,60,40,60,40,60,40,900,150,60,40,60,40,60,40,60,40,60,40,60,40,900];
 let alarmInt=null;
-function startAlarm(){stopAlarm();navigator.vibrate(WARN);let n=0;alarmInt=setInterval(()=>{if(++n>=6)return stopAlarm();navigator.vibrate(WARN)},3200);$('stopAlarm').hidden=false}
+function startAlarm(){stopAlarm();navigator.vibrate(WARN);let n=0;alarmInt=setInterval(()=>{if(++n>=3)return stopAlarm();navigator.vibrate(WARN)},6750);$('stopAlarm').hidden=false}
 function stopAlarm(){clearInterval(alarmInt);alarmInt=null;if(NATIVE)Android.stop();else navigator.vibrate&&navigator.vibrate(0);$('stopAlarm').hidden=true}
 let tEnd=0,tInt=null;
 function setReading(k){if(k==='high'){base={s:158,d:99,h:96};sys=162;dia=101;hr=98}else{base={s:88,d:56,h:52};sys=86;dia=55;hr=51}lastAlert='Normal'}

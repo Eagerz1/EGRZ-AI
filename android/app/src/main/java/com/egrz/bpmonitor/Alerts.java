@@ -6,15 +6,15 @@ import android.media.AudioAttributes;
 import android.os.*;
 
 public class Alerts {
-    static final String CHANNEL = "bp_warning_v1";
-    // three quick pulses, then a long buzz, twice
-    static final long[] WARN = {0, 120, 80, 120, 80, 120, 250, 700, 400, 120, 80, 120, 80, 120, 250, 700, 400};
+    static final String CHANNEL = "bp_urgent_v2";
+    // urgent: six rapid hard pulses then a long buzz, four times (~10 s)
+    static final long[] WARN = {0, 60, 40, 60, 40, 60, 40, 60, 40, 60, 40, 60, 40, 900, 150, 60, 40, 60, 40, 60, 40, 60, 40, 60, 40, 60, 40, 900, 150, 60, 40, 60, 40, 60, 40, 60, 40, 60, 40, 60, 40, 900, 150, 60, 40, 60, 40, 60, 40, 60, 40, 60, 40, 60, 40, 900};
 
     static void ensureChannel(Context c) {
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm.getNotificationChannel(CHANNEL) != null) return;
-        NotificationChannel ch = new NotificationChannel(CHANNEL, "Blood pressure warnings", NotificationManager.IMPORTANCE_HIGH);
+        NotificationChannel ch = new NotificationChannel(CHANNEL, "Urgent blood pressure alerts", NotificationManager.IMPORTANCE_HIGH);
         ch.enableVibration(true);
         ch.setVibrationPattern(WARN);
         ch.setBypassDnd(true);
@@ -41,7 +41,11 @@ public class Alerts {
     static void vibrate(Context c) {
         Vibrator v = (Vibrator) c.getSystemService(Context.VIBRATOR_SERVICE);
         if (v == null) return;
-        if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createWaveform(WARN, -1));
+        if (Build.VERSION.SDK_INT >= 26) {
+            int[] amp = new int[WARN.length];
+            for (int i = 0; i < amp.length; i++) amp[i] = (i % 2 == 1) ? 255 : 0;
+            v.vibrate(VibrationEffect.createWaveform(WARN, amp, -1));
+        }
         else v.vibrate(WARN, -1);
     }
 
