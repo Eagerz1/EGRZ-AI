@@ -81,16 +81,18 @@ input[type=range]{width:150px;accent-color:#ddd}
 
 <script>
 const $=id=>document.getElementById(id);
-let sys=120,dia=80,hr=72,dir='random',run=true,data=[],timer;
+const TARGETS={up:{s:142,d:91,h:84},random:{s:120,d:79,h:72},down:{s:106,d:68,h:64}};let base={s:120,d:80,h:72};let sys=120,dia=80,hr=72,dir='random',run=true,data=[],timer;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function status(s,d){return s>=140||d>=90?['High','var(--red)']:s>=130||d>=80?['Elevated','#d4a72c']:s<90||d<60?['Low','var(--blue)']:['Normal','#46a758']}
 function step(){
  const sp=+$('speed').value,va=+$('vary').value;
- const bias=dir==='up'?sp*.6:dir==='down'?-sp*.6:0;
- sys=clamp(sys+bias+(Math.random()-.5)*va*1.6,70,200);
- dia=clamp(dia+bias*.6+(Math.random()-.5)*va,40,130);
- if(dia>sys-20)dia=sys-20;
- hr=clamp(hr+bias*.3+(Math.random()-.5)*va*.8,45,150);
+ // Up/Down move toward a target level and settle there, like a real person
+ const T=TARGETS[dir],pull=sp*.02,n=()=>(Math.random()+Math.random()-1);
+ base.s+=(T.s-base.s)*pull+n()*.6;base.d+=(T.d-base.d)*pull+n()*.4;base.h+=(T.h-base.h)*pull+n()*.5;
+ sys=clamp(base.s+n()*va*.8,85,170);
+ dia=clamp(base.d+n()*va*.5,55,105);
+ if(dia>sys-25)dia=sys-25;
+ hr=clamp(base.h+n()*va*.5,50,120);
  const r={s:Math.round(sys),d:Math.round(dia),h:Math.round(hr),t:new Date()};
  data.push(r);if(data.length>60)data.shift();
  $('sys').textContent=r.s;$('dia').textContent=r.d;$('hr').textContent=r.h;
@@ -110,7 +112,7 @@ document.querySelectorAll('#dir button').forEach(b=>b.onclick=()=>{document.quer
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,.page').forEach(o=>o.classList.remove('on'));b.classList.add('on');$('p-'+b.dataset.p).classList.add('on');draw()});
 $('int').onchange=start;
 $('pause').onclick=()=>{run=!run;$('pause').textContent=run?'Pause':'Resume'};
-$('reset').onclick=()=>{sys=120;dia=80;hr=72;data=[];$('hist').innerHTML='';step()};
+$('reset').onclick=()=>{sys=120;dia=80;hr=72;base={s:120,d:80,h:72};data=[];$('hist').innerHTML='';step()};
 setInterval(()=>$('clock').textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),1000);
 addEventListener('resize',draw);
 for(let i=0;i<10;i++)step();start();
