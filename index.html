@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BP Monitor</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg">
+<link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -85,6 +85,13 @@ input[type=range]{width:150px;accent-color:#ddd}
    <div class="set" style="color:var(--muted);font-size:12px" id="nstate"></div>
   </div>
   <button class="btn" id="test">Send test alert</button>
+  <div class="card" style="margin-top:12px">
+   <div class="lbl">Timer</div>
+   <div class="set">Go off in <span><input type="number" id="tsec" value="10" min="1" style="width:70px;background:#000;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px;font:inherit;text-align:right"> sec</span></div>
+   <div class="set">Reading <select id="tkind" style="background:#000;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px"><option value="high">High</option><option value="low">Low</option></select></div>
+   <div class="set" style="justify-content:center;font-size:28px;font-variant-numeric:tabular-nums" id="tleft">--</div>
+  </div>
+  <button class="btn" id="tbtn">Start timer</button>
  </section>
 </div>
 
@@ -111,7 +118,7 @@ function step(){
  data.push(r);if(data.length>60)data.shift();
  $('sys').textContent=r.s;$('dia').textContent=r.d;$('hr').textContent=r.h;
  const[l,c]=status(r.s,r.d);$('st').textContent=l;$('st').style.color=c;
- if((l==='High'||l==='Low')&&l!==lastAlert&&data.length>10)alertUser(l+' blood pressure',r.s+'/'+r.d+' mmHg, pulse '+r.h);
+ if((l==='High'||l==='Low')&&l!==lastAlert&&data.length>3)alertUser(l+' blood pressure',r.s+'/'+r.d+' mmHg, pulse '+r.h);
  lastAlert=l;
  const row=document.createElement('div');row.className='row';
  row.innerHTML=`<span>${r.t.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})}</span><div>${r.s}/${r.d} &middot; ${r.h}</div>`;
@@ -142,6 +149,13 @@ async function alertUser(title,body){
  try{new Notification(title,o)}catch{}}
 $('ntf').onchange=async()=>{if($('ntf').checked&&'Notification' in window&&Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted')$('ntf').checked=false}nState()};
 $('test').onclick=async()=>{if($('ntf').checked===false&&'Notification' in window&&Notification.permission==='default'){$('ntf').checked=true;await $('ntf').onchange()}alertUser('High blood pressure',Math.round(sys)+'/'+Math.round(dia)+' mmHg, pulse '+Math.round(hr))};
+let tEnd=0,tInt=null;
+function tStop(){clearInterval(tInt);tInt=null;tEnd=0;$('tbtn').textContent='Start timer';$('tleft').textContent='--'}
+$('tbtn').onclick=()=>{if(tInt)return tStop();const n=Math.max(1,+$('tsec').value||10);tEnd=Date.now()+n*1000;$('tbtn').textContent='Cancel timer';
+ if('Notification' in window&&Notification.permission==='default')Notification.requestPermission().then(p=>{if(p==='granted')$('ntf').checked=true;nState()});
+ tInt=setInterval(()=>{const left=Math.ceil((tEnd-Date.now())/1000);$('tleft').textContent=left>0?left+'s':'0s';if(left<=0){const k=$('tkind').value;
+  if(k==='high'){base={s:158,d:99,h:96};sys=162;dia=101;hr=98}else{base={s:88,d:56,h:52};sys=86;dia=55;hr=51}
+  lastAlert='Normal';const v=$('ntf').checked;if('Notification' in window&&Notification.permission==='granted')$('ntf').checked=true;step();$('ntf').checked=v||$('ntf').checked;tStop()}},250)};
 nState();
 for(let i=0;i<10;i++)step();start();
 </script>
