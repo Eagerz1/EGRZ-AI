@@ -95,6 +95,7 @@ input[type=range]{width:150px;accent-color:#ddd}
  </section>
 </div>
 
+<button id="stopAlarm" hidden onclick="stopAlarm()" style="position:fixed;left:16px;right:16px;bottom:80px;max-width:408px;margin:0 auto;padding:16px;border:0;border-radius:12px;background:var(--red);color:#fff;font:inherit;font-weight:600;font-size:15px;z-index:5">Stop alert</button>
 <nav><div>
  <button class="on" data-p="home"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Readings</button>
  <button data-p="set"><svg viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>Settings</button>
@@ -142,13 +143,18 @@ let lastAlert='Normal',swReg=null;
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>swReg=r).catch(()=>{});
 function nState(){$('nstate').textContent=!('Notification' in window)?'Notifications not supported here. On iPhone, add this page to your Home Screen first.':'Notification permission: '+Notification.permission}
 async function alertUser(title,body){
- if($('vib').checked&&navigator.vibrate)navigator.vibrate([300,150,300,150,600]);
+ if($('vib').checked&&navigator.vibrate)startAlarm();
  if(!$('ntf').checked||!('Notification' in window)||Notification.permission!=='granted')return;
- const o={body,tag:'bp',renotify:true,vibrate:[300,150,300]};
+ const o={body,tag:'bp',renotify:true,requireInteraction:true,vibrate:WARN,icon:'icon-192.png',badge:'icon-192.png'};
  try{const r=swReg||await navigator.serviceWorker?.ready;if(r)return r.showNotification(title,o)}catch{}
  try{new Notification(title,o)}catch{}}
 $('ntf').onchange=async()=>{if($('ntf').checked&&'Notification' in window&&Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted')$('ntf').checked=false}nState()};
 $('test').onclick=async()=>{if($('ntf').checked===false&&'Notification' in window&&Notification.permission==='default'){$('ntf').checked=true;await $('ntf').onchange()}alertUser('High blood pressure',Math.round(sys)+'/'+Math.round(dia)+' mmHg, pulse '+Math.round(hr))};
+// Warning pattern: three fast pulses, a long buzz, repeated until stopped
+const WARN=[120,80,120,80,120,250,700,400,120,80,120,80,120,250,700,400];
+let alarmInt=null;
+function startAlarm(){stopAlarm();navigator.vibrate(WARN);let n=0;alarmInt=setInterval(()=>{if(++n>=6)return stopAlarm();navigator.vibrate(WARN)},3200);$('stopAlarm').hidden=false}
+function stopAlarm(){clearInterval(alarmInt);alarmInt=null;navigator.vibrate&&navigator.vibrate(0);$('stopAlarm').hidden=true}
 let tEnd=0,tInt=null;
 function tStop(){clearInterval(tInt);tInt=null;tEnd=0;$('tbtn').textContent='Start timer';$('tleft').textContent='--'}
 $('tbtn').onclick=()=>{if(tInt)return tStop();const n=Math.max(1,+$('tsec').value||10);tEnd=Date.now()+n*1000;$('tbtn').textContent='Cancel timer';
