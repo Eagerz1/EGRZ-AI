@@ -6,8 +6,15 @@ android {
         applicationId 'com.egrz.bpmonitor'
         minSdk 24
         targetSdk 35
-        versionCode 1
+        versionCode (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
         versionName '1.0'
+    }
+    signingConfigs {
+        fixed { storeFile file('release.keystore'); storePassword 'bpmonitor'; keyAlias 'bp'; keyPassword 'bpmonitor' }
+    }
+    buildTypes {
+        debug { signingConfig signingConfigs.fixed }
+        release { signingConfig signingConfigs.fixed; minifyEnabled false }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     sourceSets { main { assets.srcDirs = ['../../web-build'] } }
